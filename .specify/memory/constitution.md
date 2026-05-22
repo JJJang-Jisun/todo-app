@@ -1,37 +1,35 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: (template) → 1.0.0
-Bump rationale: Initial ratification — first concrete constitution replacing the
-  unfilled template. MAJOR baseline.
+Version change: 1.0.0 → 1.1.0
+Bump rationale: MINOR — added Principle VI (Lecture-Branch Hygiene) to capture
+  the project's educational/lecture-repo constraints that the v1.0.0 baseline
+  did not encode. No existing principles redefined or removed.
 
-Modified principles:
-  [PRINCIPLE_1_NAME] → I. Test-First (NON-NEGOTIABLE)
-  [PRINCIPLE_2_NAME] → II. Design Fidelity
-  [PRINCIPLE_3_NAME] → III. Simplicity & YAGNI
-  [PRINCIPLE_4_NAME] → IV. Component Modularity
-  [PRINCIPLE_5_NAME] → V. Accessibility
+Modified principles: none (only additions)
 
 Added sections:
-  - Technology Constraints (was [SECTION_2_NAME])
-  - Development Workflow (was [SECTION_3_NAME])
+  - Core Principles → VI. Lecture-Branch Hygiene (NON-NEGOTIABLE)
 
 Removed sections: none
 
 Templates requiring updates:
-  ✅ .specify/templates/plan-template.md — generic "Constitution Check" gate, no
-     edit needed; /speckit-plan fills it against these principles.
-  ✅ .specify/templates/spec-template.md — generic; tests are requested explicitly
-     in the spec to satisfy Principle I.
-  ✅ .specify/templates/tasks-template.md — generic; tests are non-optional for
-     this project per Principle I and will be requested in the spec.
+  ✅ .specify/templates/plan-template.md — generic "Constitution Check" gate
+     evaluates all principles including the new one; no structural edit needed.
+  ✅ .specify/templates/spec-template.md — unaffected (Principle VI is a git
+     workflow constraint, not a spec-shape constraint).
+  ✅ .specify/templates/tasks-template.md — unaffected; tasks that would touch
+     git history must respect Principle VI but the template itself need not
+     enumerate it.
+  ✅ README.md — already documents the v0-starter / lectures / lecture-N
+     branch model that Principle VI hardens; no edit required.
 
 Follow-up TODOs: none
 -->
 
 # demodev Tasks Constitution
 
-/ 한국어 Todo 웹앱 — Claude Design 핸드오프 번들의 프로덕션 구현
+/ 한국어 Todo 웹앱 — Claude Design 핸드오프 번들의 프로덕션 구현 (강의 실습 repo)
 
 ## Core Principles
 
@@ -114,6 +112,36 @@ The production build MUST be at least as accessible as the prototype.
 Rationale: the prototype already encodes these affordances; regressing them in the
 "real" build would be a downgrade, not a port.
 
+### VI. Lecture-Branch Hygiene (NON-NEGOTIABLE)
+
+This repo is a teaching artifact. Once a ref is published, students may have cloned
+or checked it out — rewriting it breaks their working tree silently.
+
+- `master` is the student starting point. Force-push to `master` is FORBIDDEN.
+  Corrections are made by new forward commits, never by `git push --force`,
+  `git push --force-with-lease`, or `git reset --hard` followed by push.
+- The `v0-starter` tag is frozen. It MUST NOT be moved, deleted, or re-pointed.
+  If the starter content needs to change, ratify a new starter tag (e.g.
+  `v0-starter-2`) instead of mutating the existing one.
+- Each `lecture-N` tag is an immutable snapshot of the end of lecture N. Once
+  pushed, it MUST NOT be moved or deleted. If lecture N's content needs a fix,
+  publish a follow-on tag (e.g. `lecture-N-fix1`) or a new commit on `lectures`;
+  do not retag.
+- The `lectures` branch is forward-only. No `rebase`, no `amend` of already-pushed
+  commits, no `reset --hard` followed by force push. Mistakes are corrected by
+  additional commits — the wrong step stays visible as part of the lecture record.
+- History rewrites of any commit reachable from `master`, `v0-starter`, `lectures`,
+  or any `lecture-*` tag are FORBIDDEN, even if the rewrite would be "harmless"
+  in isolation.
+- Secrets accidentally committed: rotate the credential first, then add a follow-on
+  commit that removes it. Do NOT rewrite history to expunge it from published refs.
+
+Rationale: a student who ran `git clone` yesterday and `git pull` today expects
+fast-forward only. Any history rewrite forces them into recovery work and
+invalidates the lecture-N invariants the course depends on. A teaching repo is
+also a chronological record — visible mistakes followed by visible fixes are
+pedagogically more honest than a silently rewritten timeline.
+
 ## Technology Constraints
 
 - **Framework**: Next.js (App Router).
@@ -140,6 +168,8 @@ Rationale: the prototype already encodes these affordances; regressing them in t
 - The Constitution Check gate in `plan.md` MUST pass before Phase 0 research and be
   re-verified after Phase 1 design. Violations go in Complexity Tracking with a
   justification or the design changes.
+- Lecture-content commits land on `lectures` (per Principle VI). `master` only
+  moves by fast-forward; bug fixes to the starter are appended, never rewritten.
 
 ## Governance
 
@@ -156,4 +186,4 @@ Rationale: the prototype already encodes these affordances; regressing them in t
   principles; any complexity that violates a principle MUST be justified in the
   plan's Complexity Tracking table or removed.
 
-**Version**: 1.0.0 | **Ratified**: 2026-05-15 | **Last Amended**: 2026-05-15
+**Version**: 1.1.0 | **Ratified**: 2026-05-15 | **Last Amended**: 2026-05-22
