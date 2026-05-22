@@ -1,28 +1,36 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.0.0 → 1.1.0
-Bump rationale: MINOR — added Principle VI (Lecture-Branch Hygiene) to capture
-  the project's educational/lecture-repo constraints that the v1.0.0 baseline
-  did not encode. No existing principles redefined or removed.
+Version change: 1.1.0 → 1.2.0
+Bump rationale: MINOR — scope-qualified Principle III (Simplicity & YAGNI) and
+  Technology Constraints to allow narrowly-justified backend introduction in
+  separate feature specs (e.g. 003-supabase-realtime-sync) that need
+  multi-device sync, external auth, or server-side persistence. No principle
+  is removed; the localStorage-only constraint becomes the DEFAULT, and
+  feature-spec-level escape valves are made explicit. Principles I, II, IV,
+  V, VI unchanged. Previous Lecture-Branch Hygiene addition (1.1.0) preserved.
 
-Modified principles: none (only additions)
+Modified principles:
+  III. Simplicity & YAGNI — scope clarification (added "default scope" wording
+       and explicit feature-spec escape hatch). Still non-negotiable within
+       its scope.
 
-Added sections:
-  - Core Principles → VI. Lecture-Branch Hygiene (NON-NEGOTIABLE)
+Modified sections:
+  Technology Constraints — split into "Default Stack (localStorage-only
+       single-user app)" and "Per-Feature Extensions" subsections so
+       backend-introducing specs have a clear hook.
 
-Removed sections: none
+Added sections: none beyond the above subsection split.
+
+Removed sections: none.
 
 Templates requiring updates:
-  ✅ .specify/templates/plan-template.md — generic "Constitution Check" gate
-     evaluates all principles including the new one; no structural edit needed.
-  ✅ .specify/templates/spec-template.md — unaffected (Principle VI is a git
-     workflow constraint, not a spec-shape constraint).
-  ✅ .specify/templates/tasks-template.md — unaffected; tasks that would touch
-     git history must respect Principle VI but the template itself need not
-     enumerate it.
-  ✅ README.md — already documents the v0-starter / lectures / lecture-N
-     branch model that Principle VI hardens; no edit required.
+  ✅ .specify/templates/plan-template.md — Constitution Check still generic;
+     specs introducing backend MUST justify in Complexity Tracking and Phase 0
+     research.
+  ✅ .specify/templates/spec-template.md — unaffected.
+  ✅ .specify/templates/tasks-template.md — unaffected.
+  ✅ README.md — current README does not mention backend; no edit required.
 
 Follow-up TODOs: none
 -->
@@ -72,16 +80,30 @@ do not copy the prototype's internal structure.
 
 ### III. Simplicity & YAGNI
 
-Build only what is specified. No speculative generality.
+Build only what is specified. No speculative generality. The default scope of
+this project is a **single-user localStorage app**; backend introduction is
+allowed only when a specific feature spec demands it (see Technology
+Constraints → Per-Feature Extensions).
 
-- No backend. Persistence is `localStorage` only; sample data seeds first run.
+- Default persistence is `localStorage` only; sample data seeds first run.
+- A backend (auth / DB / realtime / hosted API) MAY be introduced only by a
+  feature spec that explicitly requires it, and only for the capabilities that
+  spec names. Each such spec MUST:
+  - declare the backend's purpose in its Assumptions / Notes,
+  - justify the introduction in the plan's Complexity Tracking table,
+  - keep `localStorage`-only code paths working for any feature spec that did
+    not opt into the backend (e.g. the 002 baseline must still run unchanged
+    in a `localStorage`-only build profile).
 - No features beyond the spec — no abstractions for single-use code, no config
   surface that was not requested, no error handling for impossible states.
 - Prefer the smallest code that satisfies a passing test. If it can be 50 lines,
   it is not 200.
 
-Rationale: the scope is a faithful, interactive reproduction of a fixed design —
-not a platform. Extra surface area is pure cost.
+Rationale: the project's core scope is a faithful, interactive reproduction of
+a fixed design. Letting backends in by default would balloon surface area and
+break the lecture baseline. Letting them in *per feature spec* with an explicit
+gate keeps the door open for honest needs (multi-device sync, real auth)
+without contaminating the default.
 
 ### IV. Component Modularity
 
@@ -144,16 +166,41 @@ pedagogically more honest than a silently rewritten timeline.
 
 ## Technology Constraints
 
+### Default Stack (applies to every feature spec unless that spec opts out)
+
 - **Framework**: Next.js (App Router).
 - **Language**: TypeScript — strict mode; no implicit `any` in committed code.
 - **Testing**: Vitest + React Testing Library; jsdom environment.
 - **Styling**: CSS carrying the demodev design tokens; no CSS framework that would
   re-derive the token scales.
-- **Persistence**: `localStorage` only. No server, no database, no external API.
+- **Persistence (default)**: `localStorage` only. No server, no database, no
+  external API in the default build profile. Feature specs that need more MUST
+  declare it under Per-Feature Extensions and justify in the plan.
 - **Fonts**: Pretendard Variable + Gaegu + JetBrains Mono via the existing CDN
   `@import`s in `colors_and_type.css`.
 - **Demo clock**: "today" is pinned to 2026-05-15 to keep relative-date logic and
-  sample data deterministic, exactly as the prototype does.
+  sample data deterministic, exactly as the prototype does. Backend-backed
+  features MAY override this for live data, but MUST keep the pinned clock in
+  any code path that is reachable without the backend (e.g. fallback / offline).
+
+### Per-Feature Extensions (named, scoped escape hatches)
+
+Backend technologies are allowed only as named per-feature extensions, each
+introduced by a single feature spec. The current set:
+
+- **Supabase + Vercel** (introduced by `specs/003-supabase-realtime-sync`):
+  - Hosting: Vercel.
+  - Auth: Supabase Auth (Google / GitHub OAuth + email/password).
+  - DB: Supabase Postgres with Row-Level Security; user-scoped tables for
+    tasks, subtasks, categories, and user profile.
+  - Realtime: Supabase Realtime channels for multi-device sync on tasks /
+    subtasks of the authenticated user.
+  - Constraint: this extension is opt-in per build profile. The
+    `002-todo-app-full` localStorage build must still run with the backend
+    disabled (no Supabase env vars present → app falls back to localStorage).
+
+Any future per-feature extension (e.g. mobile, payments, telemetry) goes here
+with the same shape: scope, opt-in mechanism, and the spec that introduces it.
 
 ## Development Workflow
 
@@ -186,4 +233,4 @@ pedagogically more honest than a silently rewritten timeline.
   principles; any complexity that violates a principle MUST be justified in the
   plan's Complexity Tracking table or removed.
 
-**Version**: 1.1.0 | **Ratified**: 2026-05-15 | **Last Amended**: 2026-05-22
+**Version**: 1.2.0 | **Ratified**: 2026-05-15 | **Last Amended**: 2026-05-22
